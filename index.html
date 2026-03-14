@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fuego Kitchen | Street Food, Soul Food</title>
+  <style>
+    /* ── Reset & Base ──────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --clr-dark:    #1a1a1a;
+      --clr-cream:   #fdf6ec;
+      --clr-orange:  #e8652b;
+      --clr-gold:    #f5a623;
+      --clr-green:   #2d6a4f;
+      --clr-white:   #ffffff;
+      --font-display: 'Georgia', serif;
+      --font-body:    'Segoe UI', system-ui, -apple-system, sans-serif;
+      --max-w: 1100px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--clr-dark);
+      background: var(--clr-cream);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Utility ───────────────────────────────────── */
+    .container { max-width: var(--max-w); margin: 0 auto; padding: 0 1.5rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+    /* ── Navigation ────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(26,26,26,.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: .9rem 0;
+    }
+    nav .container {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    nav .logo {
+      font-family: var(--font-display);
+      font-size: 1.5rem; font-weight: 700;
+      color: var(--clr-gold);
+      text-decoration: none;
+      letter-spacing: .5px;
+    }
+    nav .logo span { color: var(--clr-orange); }
+    nav ul { list-style: none; display: flex; gap: 2rem; }
+    nav a {
+      color: var(--clr-cream); text-decoration: none;
+      font-size: .95rem; font-weight: 500;
+      transition: color .2s;
+    }
+    nav a:hover { color: var(--clr-gold); }
+
+    /* ── Mobile Menu ───────────────────────────────── */
+    .menu-toggle {
+      display: none; background: none; border: none; cursor: pointer;
+      flex-direction: column; gap: 5px; padding: 4px;
+    }
+    .menu-toggle span {
+      display: block; width: 26px; height: 2px;
+      background: var(--clr-cream); border-radius: 2px;
+      transition: transform .3s, opacity .3s;
+    }
+
+    @media (max-width: 768px) {
+      .menu-toggle { display: flex; }
+      nav ul {
+        position: fixed; top: 0; right: -100%; width: 70%; height: 100vh;
+        flex-direction: column; justify-content: center; align-items: center;
+        background: var(--clr-dark); transition: right .35s ease;
+      }
+      nav ul.open { right: 0; }
+      nav ul li a { font-size: 1.25rem; }
+    }
+
+    /* ── Hero ──────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center;
+      background:
+        linear-gradient(165deg, rgba(26,26,26,.72), rgba(45,106,79,.55)),
+        url('https://images.unsplash.com/photo-1565123409695-7b5ef63a2efb?w=1400&q=80') center/cover no-repeat;
+      color: var(--clr-white);
+      padding: 6rem 1.5rem 4rem;
+    }
+    .hero-content { max-width: 680px; }
+    .hero .badge {
+      display: inline-block;
+      background: var(--clr-orange);
+      color: var(--clr-white);
+      font-size: .8rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 2px;
+      padding: .4rem 1.2rem; border-radius: 50px;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 6vw, 4.5rem);
+      line-height: 1.1; margin-bottom: 1.25rem;
+    }
+    .hero p {
+      font-size: 1.15rem; opacity: .9;
+      max-width: 520px; margin: 0 auto 2.5rem;
+    }
+    .btn {
+      display: inline-block; padding: .9rem 2.4rem;
+      border-radius: 50px; font-weight: 700;
+      text-decoration: none; font-size: 1rem;
+      transition: transform .2s, box-shadow .2s;
+      cursor: pointer; border: none;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+    .btn-primary { background: var(--clr-orange); color: var(--clr-white); }
+    .btn-outline {
+      background: transparent; color: var(--clr-white);
+      border: 2px solid var(--clr-white); margin-left: .75rem;
+    }
+    .btn-outline:hover { background: var(--clr-white); color: var(--clr-dark); }
+
+    /* ── Section shared ────────────────────────────── */
+    section { padding: 5.5rem 0; }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      text-align: center; margin-bottom: .6rem;
+    }
+    .section-sub {
+      text-align: center; color: #666;
+      max-width: 520px; margin: 0 auto 3.5rem;
+    }
+
+    /* ── Menu ──────────────────────────────────────── */
+    #menu { background: var(--clr-white); }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+    .menu-card {
+      background: var(--clr-cream);
+      border-radius: 16px; overflow: hidden;
+      transition: transform .25s, box-shadow .25s;
+    }
+    .menu-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 32px rgba(0,0,0,.1);
+    }
+    .menu-card img {
+      width: 100%; height: 210px; object-fit: cover;
+    }
+    .menu-card-body { padding: 1.4rem 1.6rem; }
+    .menu-card-body .top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: .4rem;
+    }
+    .menu-card-body h3 { font-size: 1.15rem; }
+    .menu-card-body .price {
+      font-weight: 700; color: var(--clr-orange); font-size: 1.1rem;
+    }
+    .menu-card-body p { color: #666; font-size: .92rem; }
+    .menu-tag {
+      display: inline-block; font-size: .7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px;
+      background: var(--clr-green); color: #fff;
+      padding: .2rem .7rem; border-radius: 50px;
+      margin-top: .6rem;
+    }
+
+    /* ── About ─────────────────────────────────────── */
+    #about { background: var(--clr-cream); }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 3.5rem; align-items: center;
+    }
+    .about-img {
+      width: 100%; border-radius: 20px;
+      object-fit: cover; aspect-ratio: 4/3;
+    }
+    .about-text h3 {
+      font-family: var(--font-display);
+      font-size: 1.6rem; margin-bottom: 1rem; color: var(--clr-green);
+    }
+    .about-text p { color: #555; margin-bottom: 1rem; }
+    .stats {
+      display: flex; gap: 2.5rem; margin-top: 1.5rem;
+    }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 2rem; font-weight: 700; color: var(--clr-orange);
+      display: block;
+    }
+    .stat-label { font-size: .85rem; color: #888; }
+
+    @media (max-width: 768px) {
+      .about-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── Schedule ──────────────────────────────────── */
+    #schedule { background: var(--clr-dark); color: var(--clr-cream); }
+    #schedule .section-title { color: var(--clr-cream); }
+    #schedule .section-sub { color: #aaa; }
+    .schedule-list {
+      max-width: 640px; margin: 0 auto;
+    }
+    .schedule-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.2rem 0;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .schedule-item:last-child { border-bottom: none; }
+    .sched-day { font-weight: 700; font-size: 1.05rem; }
+    .sched-loc { color: #aaa; font-size: .92rem; }
+    .sched-time {
+      background: var(--clr-orange); color: #fff;
+      padding: .35rem 1rem; border-radius: 50px;
+      font-size: .85rem; font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* ── Testimonials ──────────────────────────────── */
+    #reviews { background: var(--clr-white); }
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+    .review-card {
+      background: var(--clr-cream); border-radius: 16px;
+      padding: 2rem; position: relative;
+    }
+    .review-card::before {
+      content: '\201C'; position: absolute; top: .6rem; left: 1.2rem;
+      font-size: 4rem; color: var(--clr-gold); opacity: .35;
+      font-family: var(--font-display); line-height: 1;
+    }
+    .review-card p { font-style: italic; color: #555; margin-bottom: 1.2rem; position: relative; }
+    .reviewer { display: flex; align-items: center; gap: .75rem; }
+    .reviewer-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--clr-orange); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1.1rem;
+    }
+    .reviewer-name { font-weight: 700; font-size: .95rem; }
+    .reviewer-stars { color: var(--clr-gold); font-size: .85rem; }
+
+    /* ── Contact / CTA ─────────────────────────────── */
+    #contact {
+      background:
+        linear-gradient(160deg, var(--clr-green), #1b4332);
+      color: var(--clr-white);
+      text-align: center;
+    }
+    #contact .section-title { color: var(--clr-white); }
+    #contact .section-sub { color: rgba(255,255,255,.75); }
+    .contact-links {
+      display: flex; justify-content: center; gap: 2rem;
+      flex-wrap: wrap; margin-top: 1rem;
+    }
+    .contact-item {
+      display: flex; align-items: center; gap: .5rem;
+      font-size: 1.05rem;
+    }
+    .contact-icon {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(255,255,255,.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    /* ── Footer ────────────────────────────────────── */
+    footer {
+      background: var(--clr-dark); color: #888;
+      text-align: center; padding: 2rem 0;
+      font-size: .85rem;
+    }
+    footer a { color: var(--clr-gold); text-decoration: none; }
+
+    /* ── Animations ─────────────────────────────────── */
+    .fade-in {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- ─── Navigation ────────────────────────────── -->
+  <nav>
+    <div class="container">
+      <a href="#" class="logo">Fuego<span>Kitchen</span></a>
+      <button class="menu-toggle" aria-label="Open menu" onclick="document.querySelector('nav ul').classList.toggle('open')">
+        <span></span><span></span><span></span>
+      </button>
+      <ul>
+        <li><a href="#menu" onclick="this.closest('ul').classList.remove('open')">Menu</a></li>
+        <li><a href="#about" onclick="this.closest('ul').classList.remove('open')">About</a></li>
+        <li><a href="#schedule" onclick="this.closest('ul').classList.remove('open')">Schedule</a></li>
+        <li><a href="#reviews" onclick="this.closest('ul').classList.remove('open')">Reviews</a></li>
+        <li><a href="#contact" onclick="this.closest('ul').classList.remove('open')">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ─── Hero ──────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-content fade-in">
+      <div class="badge">Now Serving</div>
+      <h1>Street Food,<br>Soul Food.</h1>
+      <p>Bold flavors, fresh ingredients, and a whole lot of love &mdash; served curbside from our kitchen on wheels.</p>
+      <a href="#menu" class="btn btn-primary">See the Menu</a>
+      <a href="#schedule" class="btn btn-outline">Find Us</a>
+    </div>
+  </section>
+
+  <!-- ─── Menu ──────────────────────────────────── -->
+  <section id="menu">
+    <div class="container">
+      <h2 class="section-title fade-in">Our Favorites</h2>
+      <p class="section-sub fade-in">Every dish made from scratch, every single day.</p>
+      <div class="menu-grid">
+
+        <div class="menu-card fade-in">
+          <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80" alt="Smash burger with melted cheese and fresh toppings" loading="lazy">
+          <div class="menu-card-body">
+            <div class="top"><h3>The Smash Burger</h3><span class="price">$12</span></div>
+            <p>Double-smashed patties, American cheese, pickles, secret sauce on a brioche bun.</p>
+            <span class="menu-tag">Fan Favorite</span>
+          </div>
+        </div>
+
+        <div class="menu-card fade-in">
+          <img src="https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?w=600&q=80" alt="Loaded street tacos with fresh cilantro" loading="lazy">
+          <div class="menu-card-body">
+            <div class="top"><h3>Street Tacos</h3><span class="price">$10</span></div>
+            <p>Three corn tortillas loaded with slow-braised carnitas, pico, and lime crema.</p>
+            <span class="menu-tag">Chef's Pick</span>
+          </div>
+        </div>
+
+        <div class="menu-card fade-in">
+          <img src="https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=600&q=80" alt="Crispy loaded fries" loading="lazy">
+          <div class="menu-card-body">
+            <div class="top"><h3>Fuego Fries</h3><span class="price">$8</span></div>
+            <p>Crispy hand-cut fries smothered in queso, jalape&ntilde;os, and chipotle aioli.</p>
+            <span class="menu-tag">Spicy</span>
+          </div>
+        </div>
+
+        <div class="menu-card fade-in">
+          <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=80" alt="Wood-fired pizza with fresh basil" loading="lazy">
+          <div class="menu-card-body">
+            <div class="top"><h3>Margherita Flatbread</h3><span class="price">$11</span></div>
+            <p>Thin crust, San Marzano tomato, fresh mozzarella, basil, and a drizzle of olive oil.</p>
+          </div>
+        </div>
+
+        <div class="menu-card fade-in">
+          <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80" alt="Fresh grain bowl with colorful vegetables" loading="lazy">
+          <div class="menu-card-body">
+            <div class="top"><h3>Power Bowl</h3><span class="price">$13</span></div>
+            <p>Cilantro-lime rice, grilled chicken, black beans, avocado, mango salsa.</p>
+            <span class="menu-tag" style="background:#2d6a4f;">Healthy</span>
+          </div>
+        </div>
+
+        <div class="menu-card fade-in">
+          <img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600&q=80" alt="Churros with chocolate dipping sauce" loading="lazy">
+          <div class="menu-card-body">
+            <div class="top"><h3>Churro Bites</h3><span class="price">$6</span></div>
+            <p>Warm cinnamon sugar churros served with rich chocolate and dulce de leche dips.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── About ─────────────────────────────────── -->
+  <section id="about">
+    <div class="container">
+      <h2 class="section-title fade-in">Our Story</h2>
+      <p class="section-sub fade-in">From backyard cookouts to the best food truck in town.</p>
+      <div class="about-grid">
+        <img class="about-img fade-in" src="https://images.unsplash.com/photo-1567129937968-cdad8f0ef2f8?w=700&q=80" alt="Food truck serving customers at an outdoor event" loading="lazy">
+        <div class="about-text fade-in">
+          <h3>Born from a love of real food</h3>
+          <p>Fuego Kitchen started in 2019 with one simple idea: take the recipes we grew up with, use the best ingredients we can find, and bring them straight to the people.</p>
+          <p>We source locally, cook from scratch, and never cut corners. Every burger, every taco, every plate is made with the same care we'd put into cooking for family.</p>
+          <div class="stats">
+            <div><span class="stat-num">50K+</span><span class="stat-label">Meals served</span></div>
+            <div><span class="stat-num">4.9</span><span class="stat-label">Avg. rating</span></div>
+            <div><span class="stat-num">6</span><span class="stat-label">Years rolling</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Schedule ──────────────────────────────── -->
+  <section id="schedule">
+    <div class="container">
+      <h2 class="section-title fade-in">Where to Find Us</h2>
+      <p class="section-sub fade-in">We roll to a new spot every day. Catch us this week!</p>
+      <div class="schedule-list fade-in">
+        <div class="schedule-item">
+          <div><span class="sched-day">Monday</span><br><span class="sched-loc">Downtown &mdash; 5th & Main</span></div>
+          <span class="sched-time">11 AM &ndash; 3 PM</span>
+        </div>
+        <div class="schedule-item">
+          <div><span class="sched-day">Tuesday</span><br><span class="sched-loc">Riverside Park</span></div>
+          <span class="sched-time">11 AM &ndash; 3 PM</span>
+        </div>
+        <div class="schedule-item">
+          <div><span class="sched-day">Wednesday</span><br><span class="sched-loc">Tech District &mdash; Innovation Blvd</span></div>
+          <span class="sched-time">11 AM &ndash; 8 PM</span>
+        </div>
+        <div class="schedule-item">
+          <div><span class="sched-day">Thursday</span><br><span class="sched-loc">University Campus</span></div>
+          <span class="sched-time">11 AM &ndash; 4 PM</span>
+        </div>
+        <div class="schedule-item">
+          <div><span class="sched-day">Friday</span><br><span class="sched-loc">Brewery Row</span></div>
+          <span class="sched-time">4 PM &ndash; 10 PM</span>
+        </div>
+        <div class="schedule-item">
+          <div><span class="sched-day">Sat &ndash; Sun</span><br><span class="sched-loc">Farmers Market &mdash; Central Square</span></div>
+          <span class="sched-time">9 AM &ndash; 4 PM</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Reviews ───────────────────────────────── -->
+  <section id="reviews">
+    <div class="container">
+      <h2 class="section-title fade-in">What People Say</h2>
+      <p class="section-sub fade-in">Don't just take our word for it.</p>
+      <div class="reviews-grid">
+
+        <div class="review-card fade-in">
+          <p>Hands down the best smash burger I've ever had from a truck &mdash; or anywhere. The secret sauce is unreal.</p>
+          <div class="reviewer">
+            <div class="reviewer-avatar">M</div>
+            <div><div class="reviewer-name">Maria L.</div><div class="reviewer-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div></div>
+          </div>
+        </div>
+
+        <div class="review-card fade-in">
+          <p>We book Fuego Kitchen for every company event. The food is incredible and the team is always so professional.</p>
+          <div class="reviewer">
+            <div class="reviewer-avatar">J</div>
+            <div><div class="reviewer-name">James R.</div><div class="reviewer-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div></div>
+          </div>
+        </div>
+
+        <div class="review-card fade-in">
+          <p>The power bowl is my go-to lunch every Wednesday. Fresh, filling, and somehow only $13. Absolute steal.</p>
+          <div class="reviewer">
+            <div class="reviewer-avatar">S</div>
+            <div><div class="reviewer-name">Sara K.</div><div class="reviewer-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Contact / CTA ─────────────────────────── -->
+  <section id="contact">
+    <div class="container">
+      <h2 class="section-title fade-in">Let's Connect</h2>
+      <p class="section-sub fade-in">Catering, events, or just want to say hi? We'd love to hear from you.</p>
+      <div class="contact-links fade-in">
+        <div class="contact-item">
+          <div class="contact-icon">&#9743;</div>
+          <span>(555) 123-4567</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">&#9993;</div>
+          <span>hello@fuegokitchen.com</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">&#9734;</div>
+          <span>@fuegokitchen</span>
+        </div>
+      </div>
+      <div style="margin-top: 2.5rem;">
+        <a href="mailto:hello@fuegokitchen.com" class="btn btn-primary">Book Catering</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Footer ────────────────────────────────── -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 Fuego Kitchen. Made with fire &amp; love.</p>
+    </div>
+  </footer>
+
+  <!-- ─── Script: Fade-in on scroll ─────────────── -->
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
